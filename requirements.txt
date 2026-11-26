@@ -1,0 +1,13 @@
+# Training + evaluation + app (Python 3.10 to 3.12)
+torch>=2.2
+torchvision>=0.17
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+matplotlib>=3.8
+pillow>=10.0
+pyyaml>=6.0
+kagglehub>=0.3
+mlflow==3.18.0
+streamlit==1.67.0
+jupyter
