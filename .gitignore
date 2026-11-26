@@ -1,0 +1,27 @@
+# Data (downloaded automatically by src/data_download.py)
+data/*
+!data/.gitkeep
+
+# Models: only the exported best model is committed (needed by the Docker app)
+models/*
+!models/.gitkeep
+!models/best_model.pt
+*.ckpt
+
+# Generated test predictions (large, can be regenerated)
+artifacts/*_test_predictions.csv
+
+# Python / environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.DS_Store
+
+# Secrets
+.env
+kaggle.json
+
+# NOTE: mlruns/ is intentionally NOT ignored (MLflow evidence is required)

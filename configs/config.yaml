@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------
+# Pneumonia detection: training configuration
+# ---------------------------------------------------------------
+seed: 42
+
+data:
+  kaggle_handle: paultimothymooney/chest-xray-pneumonia
+  raw_dir: data/raw            # original dataset (downloaded automatically)
+  processed_dir: data/processed  # resized images (256 px shorter side)
+  splits_dir: data/splits      # patient-grouped train/val/test CSVs
+  cache_size: 256
+  test_fraction_folds: 7       # 1/7 of patients -> test  (~14%)
+  val_fraction_folds: 6        # 1/6 of remaining -> val  (~14%)
+
+train:
+  img_size: 224
+  batch_size: 32
+  epochs: 12
+  patience: 3                  # early stopping on validation ROC-AUC
+  lr_backbone: 0.0001
+  lr_head: 0.001
+  weight_decay: 0.0001
+  dropout: 0.3
+  class_weighted_loss: true
+  num_workers: 2
+  pretrained: true
+
+# Each entry is one MLflow run. Different architectures = different experiment settings.
+runs:
+  - model: resnet50
+  - model: densenet121
+  - model: efficientnet_b0
+
+mlflow:
+  tracking_uri: mlruns         # local folder, committed to GitHub as evidence
+  experiment_name: pneumonia-xray-transfer-learning
+
+paths:
+  models_dir: models
+  artifacts_dir: artifacts

@@ -1,0 +1,11 @@
+data/
+mlruns/
+artifacts/
+notebooks/
+screenshots/
+.git/
+.venv/
+venv/
+__pycache__/
+models/*
+!models/best_model.pt
