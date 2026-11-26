@@ -75,7 +75,13 @@ Training ran on an NVIDIA L4 GPU. With early stopping, the models trained for 10
 **Discussion.** All three models reached a test ROC-AUC between 0.996 and 0.997, so the classes are well separated by every architecture. ResNet50 was selected because it had the highest validation ROC-AUC (0.9990). On the test set it had the best specificity (0.974) and a precision of 0.991. Its validation-tuned threshold was high (0.908), which lowered its recall to 0.962. DenseNet121 achieved the highest recall (0.983), F1 (0.984) and accuracy (0.976), so it may be the better choice for screening, where missed cases matter most. EfficientNet-B0 matched the others (test ROC-AUC 0.997) with about 6 times fewer parameters and the shortest training time. Temperature scaling reduced the calibration error for ResNet50 (ECE 0.017 to 0.012) and DenseNet121 (0.019 to 0.013), and had little effect on EfficientNet-B0. These results are higher than those usually reported on the original Kaggle test folder, which is known to differ in distribution. Our test set comes from the same hospital population with patient grouping, so it does not measure generalization to new hospitals.
 
 *[Insert: gradcam_cases.png, gradcam_model_comparison.png]*
-**Grad-CAM.** *(Describe after looking at the figures: do the heatmaps for true positives fall on the lung fields, and where do they fall for the error cases?)*
+**Grad-CAM analysis**
+- **True positives:** the strongest activation usually lies inside the lung fields, often in the perihilar and upper-zone regions where opacities are visible. Some maps also have a hot spot at the lateral chest wall or the image border, outside the lungs.
+- **False negatives:** both examples have p(pneumonia) of about 0.90, just below ResNet50's high validation threshold (0.908). The model did see pneumonia evidence, but the strict threshold turned it into a NORMAL prediction. A lower, recall-oriented threshold would catch these cases.
+- **False positives:** the model focuses on the lower lung zones and the central mediastinum and spine area. Overlapping structures there can look like opacity.
+- **True negatives:** the pneumonia evidence is very low (p ≈ 0.00). Each map is scaled to its own maximum, so the small spots at the chest edges are weak and not meaningful.
+- **Across models:** DenseNet121 gives broad maps that cover most of both lungs. EfficientNet-B0 gives the most compact maps on lung regions, but in one case it also highlights the top corner of the image. ResNet50's maps are more scattered and sometimes fall on the chest wall.
+- **Takeaway:** all three models mostly use lung regions, which supports the high scores. The occasional focus on borders, corners and the chest wall is a sign of possible **shortcut learning**. Lung segmentation or external validation should address this before any real use.
 
 ## 7. Prediction pipeline
 1. The user uploads a JPEG/PNG chest X-ray in the Streamlit app (`app/app.py`).

@@ -198,6 +198,15 @@ Training ran on an NVIDIA L4 GPU (Google Colab). The decision thresholds tuned o
 ![Grad-CAM cases](artifacts/gradcam_cases.png)
 ![Grad-CAM comparison](artifacts/gradcam_model_comparison.png)
 
+**What Grad-CAM shows**
+- **True positives:** the strongest activation usually lies inside the lung fields, often in the perihilar and upper-zone regions where opacities are visible. Some maps also have a hot spot at the lateral chest wall or the image border, outside the lungs.
+- **False negatives:** both examples have p(pneumonia) of about 0.90, just below ResNet50's high validation threshold (0.908). The model did see pneumonia evidence, but the strict threshold turned it into a NORMAL prediction. A lower, recall-oriented threshold would catch these cases.
+- **False positives:** the model focuses on the lower lung zones and the central mediastinum and spine area. Overlapping structures there can look like opacity.
+- **True negatives:** the pneumonia evidence is very low (p ≈ 0.00). Each map is scaled to its own maximum, so the small spots at the chest edges are weak and not meaningful.
+- **Across models:** DenseNet121 gives broad maps that cover most of both lungs. EfficientNet-B0 gives the most compact maps on lung regions, but in one case it also highlights the top corner of the image. ResNet50's maps are more scattered and sometimes fall on the chest wall.
+- **Takeaway:** all three models mostly use lung regions, which supports the high scores. The occasional focus on borders, corners and the chest wall is a sign of possible **shortcut learning**. Lung segmentation or external validation should address this before any real use.
+
+
 ---
 
 ## 9. Inference (command line)
