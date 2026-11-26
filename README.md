@@ -42,9 +42,11 @@
 
 | Split | NORMAL | PNEUMONIA | Total | Patients |
 |---|---|---|---|---|
-| train | *fill* | *fill* | *fill* | *fill* |
-| val | *fill* | *fill* | *fill* | *fill* |
-| test | *fill* | *fill* | *fill* | *fill* |
+| train | 1,125 | 2,998 | 4,123 | 2,228 |
+| val | 226 | 621 | 847 | 446 |
+| test | 232 | 654 | 886 | 444 |
+
+Each split is about 73% pneumonia, the same ratio as the full dataset, and no patient appears in more than one split.
 
 ---
 

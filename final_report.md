@@ -25,9 +25,11 @@ Given a pediatric chest X-ray, predict whether it shows **pneumonia** or is **no
 
 | Split | NORMAL | PNEUMONIA | Total | Patients |
 |---|---|---|---|---|
-| Train | | | | |
-| Validation | | | | |
-| Test | | | | |
+| Train | 1,125 | 2,998 | 4,123 | 2,228 |
+| Validation | 226 | 621 | 847 | 446 |
+| Test | 232 | 654 | 886 | 444 |
+
+Each split keeps the same class ratio (about 73% pneumonia), and no patient appears in more than one split.
 
 ## 4. Methodology
 **Preprocessing.** Images are converted to grayscale, resized once (shorter side 256 px) for fast loading, then turned into 3-channel 224×224 tensors with ImageNet normalization.
