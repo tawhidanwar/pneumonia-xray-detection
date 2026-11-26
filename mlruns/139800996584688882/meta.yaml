@@ -1,0 +1,9 @@
+artifact_location: file:///content/pneumonia-xray-detection/mlruns/139800996584688882
+creation_time: 1795714870965
+effective_trace_archival_retention: null
+experiment_id: '139800996584688882'
+last_update_time: 1795714870965
+lifecycle_stage: active
+name: pneumonia-xray-transfer-learning
+trace_location: null
+workspace: default

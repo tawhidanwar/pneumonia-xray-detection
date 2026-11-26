@@ -172,16 +172,24 @@ This compares all runs, selects the best model by **validation** ROC-AUC, export
 
 **Test set results** (calibrated probabilities, threshold chosen on validation)
 
-| Model | Accuracy | Precision | Recall | Specificity | F1 | ROC-AUC | ECE |
-|---|---|---|---|---|---|---|---|
-| ResNet50 | *fill* | | | | | | |
-| DenseNet121 | *fill* | | | | | | |
-| EfficientNet-B0 | *fill* | | | | | | |
+| Model | Val ROC-AUC | Accuracy | Precision | Recall | Specificity | F1 | ROC-AUC | PR-AUC | ECE (before → after) | Epochs | Train time |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **ResNet50** (selected) | **0.9990** | 0.9650 | 0.9906 | 0.9618 | **0.9741** | 0.9760 | 0.9961 | 0.9986 | 0.0172 → **0.0124** | 10 | 2.0 min |
+| DenseNet121 | 0.9984 | **0.9763** | 0.9847 | **0.9832** | 0.9569 | **0.9839** | 0.9968 | 0.9989 | 0.0190 → 0.0133 | 9 | 2.3 min |
+| EfficientNet-B0 | 0.9975 | 0.9752 | **0.9907** | 0.9755 | **0.9741** | 0.9831 | **0.9972** | **0.9990** | 0.0282 → 0.0301 | 7 | 1.5 min |
+
+Training ran on an NVIDIA L4 GPU (Google Colab). The decision thresholds tuned on validation were 0.908 (ResNet50), 0.702 (DenseNet121) and 0.397 (EfficientNet-B0).
 
 ![Comparison](artifacts/comparison_roc_calibration.png)
 ![Metrics](artifacts/comparison_metrics.png)
 
-**Interpretation.** *(fill after training)* For screening, **recall** (sensitivity) matters most, because a missed pneumonia case is more dangerous than a false alarm. Temperature scaling lowers the calibration error (ECE), so a predicted probability of 0.8 really means about 80%.
+**Interpretation**
+- **All three models separate the classes very well.** Test ROC-AUC is between 0.996 and 0.997, and PR-AUC is about 0.999. The differences between architectures are small.
+- **ResNet50 was selected** because it had the highest *validation* ROC-AUC (0.9990). The test set was not used for selection. It has the best specificity (0.974) and very high precision (0.991), so it gives few false alarms.
+- **The trade-off is recall.** The Youden threshold chosen on validation for ResNet50 is high (0.908), which lowers its recall to 0.962. **DenseNet121** reaches the highest recall (0.983) and F1 (0.984). For a screening tool, where a missed pneumonia case costs more than a false alarm, DenseNet121 or a lower, recall-oriented threshold may be preferable.
+- **EfficientNet-B0** gives almost the same performance (highest test ROC-AUC 0.997) with about 6 times fewer parameters than ResNet50 and the shortest training time. That makes it attractive for low-resource deployment.
+- **Calibration.** Temperature scaling reduced the expected calibration error for ResNet50 (0.017 → 0.012) and DenseNet121 (0.019 → 0.013). For EfficientNet-B0 it changed little (0.028 → 0.030). All calibrated models have a Brier score of about 0.02.
+- **Caveat.** These scores are higher than the roughly 90 to 93% accuracy often reported on the original Kaggle test folder. The original test images are known to differ in distribution from the training images. Our test set comes from the pooled data with patient grouping, so it measures performance on the same hospital population, not on new hospitals.
 
 **Grad-CAM**
 
@@ -197,10 +205,10 @@ python src/predict.py --input app/samples/sample_pneumonia.jpeg --cam artifacts/
 ```
 
 ```
-Model:       densenet121
+Model:       resnet50
 Prediction:  PNEUMONIA
-P(pneumonia) 0.9731  (decision threshold 0.612)
-Confidence:  97.31%
+P(pneumonia) 0.99xx  (decision threshold 0.908)
+Confidence:  99.xx%
 ```
 *(example output format)*
 

@@ -60,15 +60,20 @@ Each training run logs its hyperparameters, per-epoch training and validation me
 ## 6. Results
 **Test set** (calibrated, validation-selected threshold):
 
-| Model | Accuracy | Precision | Recall | Specificity | F1 | ROC-AUC | PR-AUC | ECE |
-|---|---|---|---|---|---|---|---|---|
-| ResNet50 | | | | | | | | |
-| DenseNet121 | | | | | | | | |
-| EfficientNet-B0 | | | | | | | | |
+| Model | Val ROC-AUC | Accuracy | Precision | Recall | Specificity | F1 | ROC-AUC | PR-AUC | ECE (before → after) |
+|---|---|---|---|---|---|---|---|---|---|
+| ResNet50 (selected) | 0.9990 | 0.9650 | 0.9906 | 0.9618 | 0.9741 | 0.9760 | 0.9961 | 0.9986 | 0.0172 → 0.0124 |
+| DenseNet121 | 0.9984 | 0.9763 | 0.9847 | 0.9832 | 0.9569 | 0.9839 | 0.9968 | 0.9989 | 0.0190 → 0.0133 |
+| EfficientNet-B0 | 0.9975 | 0.9752 | 0.9907 | 0.9755 | 0.9741 | 0.9831 | 0.9972 | 0.9990 | 0.0282 → 0.0301 |
 
-*[Insert: comparison_roc_calibration.png, comparison_metrics.png, confusion matrix of best model]*
+Training ran on an NVIDIA L4 GPU. With early stopping, the models trained for 10, 9 and 7 epochs, taking 2.0, 2.3 and 1.5 minutes.
 
-**Discussion.** *(to complete with numbers)* The best model by validation ROC-AUC was **…**, which reached test ROC-AUC … and recall … . Temperature scaling reduced ECE from … to … . Grad-CAM shows that most correct pneumonia predictions focus on the lung fields, while some errors focus on … .
+*[Insert: comparison_roc_calibration.png, comparison_metrics.png, resnet50_evaluation.png]*
+
+**Discussion.** All three models reached a test ROC-AUC between 0.996 and 0.997, so the classes are well separated by every architecture. ResNet50 was selected because it had the highest validation ROC-AUC (0.9990). On the test set it had the best specificity (0.974) and a precision of 0.991. Its validation-tuned threshold was high (0.908), which lowered its recall to 0.962. DenseNet121 achieved the highest recall (0.983), F1 (0.984) and accuracy (0.976), so it may be the better choice for screening, where missed cases matter most. EfficientNet-B0 matched the others (test ROC-AUC 0.997) with about 6 times fewer parameters and the shortest training time. Temperature scaling reduced the calibration error for ResNet50 (ECE 0.017 to 0.012) and DenseNet121 (0.019 to 0.013), and had little effect on EfficientNet-B0. These results are higher than those usually reported on the original Kaggle test folder, which is known to differ in distribution. Our test set comes from the same hospital population with patient grouping, so it does not measure generalization to new hospitals.
+
+*[Insert: gradcam_cases.png, gradcam_model_comparison.png]*
+**Grad-CAM.** *(Describe after looking at the figures: do the heatmaps for true positives fall on the lung fields, and where do they fall for the error cases?)*
 
 ## 7. Prediction pipeline
 1. The user uploads a JPEG/PNG chest X-ray in the Streamlit app (`app/app.py`).
@@ -108,7 +113,7 @@ docker run -p 8501:8501 pneumonia-xray-app:1.0
 - Uncertainty estimation to refer low-confidence cases to a radiologist.
 
 ## 11. Conclusion
-This project built a complete and reproducible pipeline for pediatric pneumonia detection: automatic data download, a leakage-free patient-grouped split, transfer learning with three CNN backbones, MLflow tracking, calibration, Grad-CAM explanations, and a Dockerized upload app. *(Add one sentence with the best model and its key result.)*
+This project built a complete and reproducible pipeline for pediatric pneumonia detection: automatic data download, a leakage-free patient-grouped split, transfer learning with three CNN backbones, MLflow tracking, calibration, Grad-CAM explanations, and a Dockerized upload app. The selected ResNet50 model reached a test ROC-AUC of 0.996 with 99.1% precision and 96.2% recall, and DenseNet121 reached the highest recall at 98.3%.
 
 ## References
 1. Kermany, D. S., et al. (2018). Identifying medical diagnoses and treatable diseases by image-based deep learning. *Cell*, 172(5), 1122–1131.

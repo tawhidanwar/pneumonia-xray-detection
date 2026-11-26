@@ -1,0 +1,14 @@
+artifact_uri: file:///content/pneumonia-xray-detection/mlruns/139800996584688882/efc1748b57254c4b8d666e3066a88c76/artifacts
+end_time: 1795715252778
+entry_point_name: ''
+experiment_id: '139800996584688882'
+lifecycle_stage: active
+run_id: efc1748b57254c4b8d666e3066a88c76
+run_name: model-comparison
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1795715252756
+status: 3
+tags: []
+user_id: root

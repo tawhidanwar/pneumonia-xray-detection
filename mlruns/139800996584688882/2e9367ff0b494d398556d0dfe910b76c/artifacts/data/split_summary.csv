@@ -1,0 +1,4 @@
+split,NORMAL,PNEUMONIA,total,patients,pct_pneumonia
+train,1125,2998,4123,2228,72.7
+val,226,621,847,446,73.3
+test,232,654,886,444,73.8
